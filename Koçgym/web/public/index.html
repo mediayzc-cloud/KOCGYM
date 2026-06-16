@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="WhatsApp Toplu Mesaj Gönderici - Excel'den kişi listesi yükleyin, şablon kullanın, WhatsApp Business API ile toplu mesaj gönderin.">
+  <title>WhatsApp Toplu Mesaj Gönderici</title>
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+        </span>
+        WhatsApp Toplu Mesaj
+      </a>
+      <div class="nav-links">
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#nasil-calisir">Nasıl Çalışır</a>
+        <a href="#guvenlik">Güvenlik</a>
+        <a href="/app" class="btn btn-primary btn-sm">Uygulamayı Aç</a>
+      </div>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menü">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="hero-badge">WhatsApp Business API</span>
+        <h1>Toplu mesaj gönderimini <span class="gradient-text">kolaylaştırın</span></h1>
+        <p class="hero-desc">
+          Excel veya CSV dosyanızdan kişi listesini yükleyin, mesaj şablonlarınızı kullanın
+          ve WhatsApp Business API ile binlerce kişiye güvenli şekilde ulaşın.
+        </p>
+        <div class="hero-actions">
+          <a href="/app" class="btn btn-primary btn-lg">
+            Hemen Başla
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="#ozellikler" class="btn btn-outline btn-lg">Özellikleri Keşfet</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>Excel & CSV</strong>
+            <span>Dosya desteği</span>
+          </div>
+          <div class="hero-stat">
+            <strong>Şablonlar</strong>
+            <span>Kişiselleştirilmiş mesaj</span>
+          </div>
+          <div class="hero-stat">
+            <strong>Resmi API</strong>
+            <span>Meta WhatsApp</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="dashboard-preview">
+          <div class="preview-header">
+            <div class="preview-dots"><span></span><span></span><span></span></div>
+            <span>WhatsApp Toplu Mesaj Gönderici</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-sidebar"></div>
+            <div class="preview-main">
+              <div class="preview-cards">
+                <div class="preview-card c1"></div>
+                <div class="preview-card c2"></div>
+                <div class="preview-card c3"></div>
+                <div class="preview-card c4"></div>
+              </div>
+              <div class="preview-table"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="ozellikler" class="section features">
+    <div class="container">
+      <div class="section-header">
+        <h2>Güçlü Özellikler</h2>
+        <p>İşletmeniz için ihtiyacınız olan her şey tek bir platformda</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <h3>Excel & CSV Desteği</h3>
+          <p>.xlsx, .xls ve .csv dosyalarını yükleyin. Telefon numaraları otomatik temizlenir ve doğrulanır.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+          <h3>Mesaj Şablonları</h3>
+          <p>{AdSoyad}, {Telefon}, {Sehir} yer tutucuları ile kişiselleştirilmiş mesajlar oluşturun.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </div>
+          <h3>Toplu Gönderim</h3>
+          <p>Seçili kişilere toplu mesaj gönderin. İlerleme çubuğu ve detaylı sonuç raporu alın.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <h3>İstatistikler</h3>
+          <p>Gönderim geçmişi, başarı oranı ve günlük grafiklerle performansınızı takip edin.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          </div>
+          <h3>Güvenli Saklama</h3>
+          <p>API token bilgileriniz AES-256-GCM şifreleme ile korunur.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3>Geçmiş & Loglar</h3>
+          <p>Tüm gönderimleri kaydedin, filtreleyin ve uygulama loglarını inceleyin.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="nasil-calisir" class="section steps">
+    <div class="container">
+      <div class="section-header">
+        <h2>Nasıl Çalışır?</h2>
+        <p>4 adımda toplu mesaj gönderimine başlayın</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>API Ayarlarını Yapın</h3>
+          <p>Meta Developer panelinden aldığınız API Token ve Phone Number ID bilgilerini girin.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Excel Dosyası Yükleyin</h3>
+          <p>Ad Soyad, Telefon, Şehir ve Not sütunlarını içeren listenizi yükleyin.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Şablon Seçin</h3>
+          <p>Hazır şablonlardan birini seçin veya kendi mesajınızı oluşturun.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Gönderin</h3>
+          <p>Kişileri seçin, önizlemeyi kontrol edin ve toplu gönderimi başlatın.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="guvenlik" class="section security">
+    <div class="container security-grid">
+      <div class="security-content">
+        <h2>Güvenlik Önceliğimiz</h2>
+        <p>Verileriniz ve API bilgileriniz en yüksek güvenlik standartlarıyla korunur.</p>
+        <ul class="security-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            AES-256-GCM ile şifreli API token saklama
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Resmi WhatsApp Business API entegrasyonu
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Yerel sunucuda veri işleme
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Detaylı hata loglama sistemi
+          </li>
+        </ul>
+      </div>
+      <div class="security-visual">
+        <div class="shield-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta">
+    <div class="container cta-box">
+      <h2>Toplu mesaj gönderimine hazır mısınız?</h2>
+      <p>Web uygulamasını açın veya masaüstü sürümünü indirin.</p>
+      <div class="cta-actions">
+        <a href="/app" class="btn btn-white btn-lg">Web Uygulamasını Aç</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-icon small">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+        </span>
+        WhatsApp Toplu Mesaj Gönderici
+      </div>
+      <p class="footer-copy">&copy; 2026 WhatsApp Toplu Mesaj Gönderici. Tüm hakları saklıdır.</p>
+      <div class="footer-links">
+        <a href="/app">Uygulama</a>
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#guvenlik">Güvenlik</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/landing.js"></script>
+</body>
+</html>

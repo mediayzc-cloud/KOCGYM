@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KOÇ GYM" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>KOÇ GYM</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #0F1117; --surface: #1A1D27; --border: #2A2D3A;
+      --text: #FFFFFF; --muted: #6B7280; --faint: #4B5563;
+      --accent: #00D4FF; --accent2: #0066FF;
+      --green: #22C55E; --red: #EF4444; --gold: #FFD700; --orange: #F97316;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    input, select { -webkit-appearance: none; appearance: none; font-family: inherit; }
+    input:-webkit-autofill { -webkit-box-shadow: 0 0 0 30px var(--surface) inset !important; -webkit-text-fill-color: var(--text) !important; }
+    button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+
+    #app { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .screen { display: none; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .screen.active { display: flex; flex-direction: column; }
+    .screen::-webkit-scrollbar { display: none; }
+    .app-wrap { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    .app-wrap.show { display: flex; }
+
+    /* ── Admin siyah tema ── */
+    #adminWrap {
+      --bg: #000000; --surface: #0d0d0d; --border: #222222;
+      --text: #f5f5f5; --muted: #888888; --faint: #555555;
+      --accent: #ffffff; --accent2: #a3a3a3;
+      --green: #22C55E; --red: #EF4444; --gold: #d4d4d4;
+      background: var(--bg); color: var(--text);
+    }
+    #adminWrap .btn-primary { background: linear-gradient(135deg, #2a2a2a, #111); border: 1px solid #333; }
+    #adminWrap .action-btn.accent { border-color: #444; background: #111; }
+    #adminWrap .avatar-sm { background: linear-gradient(135deg, #333, #111); }
+    #adminWrap .nav-item.active { color: #fff; }
+
+    /* Giriş sonrası — KOÇ GYM siyah/beyaz marka */
+    #adminWrap .topbar-logo,
+    #memberWrap .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+    #adminWrap .topbar-logo span,
+    #memberWrap .topbar-logo span {
+      color: #000000;
+      background: #ffffff;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    #adminWrap .topbar-admin { background: #1a1a1a; border-color: #333; color: #e5e5e5; }
+
+    #loginScreen { align-items: center; justify-content: center; padding: 24px; background: #000; }
+    .login-card {
+      width: 100%; max-width: 400px; background: #0d0d0d;
+      border-radius: 24px; padding: 36px 28px;
+      border: 1px solid #222; box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+      animation: fadeUp .4s ease;
+    }
+    .logo-wrap { display: flex; justify-content: center; margin-bottom: 14px; }
+    .logo-img {
+      width: 100px; height: 100px; border-radius: 50%;
+      object-fit: cover; border: 3px solid #333;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    }
+    .logo-text { text-align: center; font-size: 24px; font-weight: 900; letter-spacing: -0.5px; color: #fff; }
+    .logo-text span { color: #a3a3a3; }
+    .logo-sub { text-align: center; color: #737373; font-size: 13px; margin-top: 4px; margin-bottom: 20px; }
+
+    .role-tabs { display: flex; gap: 8px; margin-bottom: 20px; background: #000; border-radius: 12px; padding: 4px; border: 1px solid #222; }
+    .role-tab {
+      flex: 1; padding: 10px; border: none; border-radius: 9px; background: transparent;
+      color: #737373; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .2s;
+    }
+    .role-tab.active { background: #fff; color: #000; }
+    .role-tab.active.member-tab { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+
+    .login-badge {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 20px;
+      font-size: 12px; font-weight: 700; letter-spacing: .06em;
+    }
+    .login-badge.admin { background: #1a1a1a; border: 1px solid #333; color: #e5e5e5; }
+    .login-badge.member { background: #00D4FF15; border: 1px solid #00D4FF40; color: var(--accent); }
+
+    .field-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; display: block; margin-bottom: 8px; }
+    #loginScreen .field-label { color: #737373; }
+    #loginScreen .field-input { background: #000; border-color: #222; color: #fff; }
+    #loginScreen .field-input:focus { border-color: #555; }
+    .field-wrap { margin-bottom: 16px; }
+    .field-input {
+      width: 100%; padding: 14px 16px; border-radius: 12px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      color: var(--text); font-size: 16px; outline: none; transition: border-color .2s;
+    }
+    .field-input:focus { border-color: var(--accent); }
+    .field-input.error { border-color: var(--red); }
+    .field-select {
+      width: 100%; padding: 14px 16px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-size: 15px; outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px;
+    }
+    .error-box { background: #EF444420; border: 1px solid var(--red); border-radius: 10px; padding: 12px 14px; color: var(--red); font-size: 13px; margin-bottom: 16px; display: none; }
+    .error-box.show { display: block; }
+    .btn-primary { width: 100%; padding: 15px; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; letter-spacing: .03em; }
+    #loginScreen .btn-primary { background: #fff; color: #000; }
+    #loginScreen .btn-primary.member-mode { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .btn-primary:disabled { background: var(--border); color: var(--muted); cursor: default; }
+    .btn-secondary { width: 100%; padding: 13px; border-radius: 12px; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+    .btn-secondary:active { opacity: .8; }
+
+    .bottom-nav { display: none; background: var(--surface); border-top: 1px solid var(--border); padding: 8px 0; flex-shrink: 0; }
+    .bottom-nav.show { display: flex; }
+    .nav-items { display: flex; width: 100%; }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; }
+    .nav-item.active { color: var(--accent); }
+    .nav-item svg { width: 22px; height: 22px; }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; flex-shrink: 0; }
+    .topbar-logo { font-size: 18px; font-weight: 900; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .bell-btn {
+      position: relative; width: 40px; height: 40px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .bell-btn svg { width: 20px; height: 20px; }
+    .bell-badge {
+      position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: 10px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
+    }
+    .hidden { display: none !important; }
+    .topbar-admin { background: #FFD70015; border: 1px solid #FFD70040; border-radius: 20px; padding: 4px 10px; color: var(--gold); font-size: 11px; font-weight: 700; }
+    .topbar-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+    .pad { padding: 16px 20px 20px; }
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    .section-title { color: var(--text); font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+
+    .card { background: var(--surface); border-radius: 16px; border: 1px solid var(--border); padding: 18px; margin-bottom: 14px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--surface); border-radius: 14px; border: 1px solid var(--border); padding: 16px 12px; text-align: center; }
+    .stat-icon { font-size: 20px; margin-bottom: 6px; }
+    .stat-val { color: var(--text); font-size: 20px; font-weight: 800; }
+    .stat-lbl { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+    .plan-badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+    .plan-VIP { background:#FFD70020; border:1px solid #FFD700; color:#FFD700; }
+    .plan-Premium { background:#00D4FF20; border:1px solid #00D4FF; color:#00D4FF; }
+    .plan-Standart { background:#9CA3AF20; border:1px solid #9CA3AF; color:#9CA3AF; }
+
+    .member-row { background: var(--surface); border-radius: 14px; border: 1px solid var(--border); padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; }
+    .avatar-sm { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+    .member-info { flex: 1; min-width: 0; }
+    .member-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .member-user { color: var(--muted); font-size: 12px; }
+    .btn-del { background: #EF444415; border: 1px solid #EF444430; color: var(--red); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .history-row { background: var(--surface); border-radius: 14px; border: 1px solid var(--border); padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+    .history-time { color: var(--muted); font-size: 12px; }
+    .badge-green { padding: 3px 10px; border-radius: 20px; flex-shrink: 0; background: #22C55E20; border: 1px solid #22C55E40; color: var(--green); font-size: 11px; font-weight: 700; }
+    .badge-orange { padding: 3px 10px; border-radius: 20px; flex-shrink: 0; background: #F9731620; border: 1px solid #F9731640; color: var(--orange); font-size: 11px; font-weight: 700; }
+
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .action-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 14px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; }
+    .action-btn.accent { border-color: #00D4FF30; background: #00D4FF08; }
+    .action-icon { font-size: 22px; }
+    .action-label { font-size: 13px; font-weight: 700; }
+    .action-sub { color: var(--muted); font-size: 11px; }
+
+    .hero-card { background: linear-gradient(135deg, #00D4FF18, #0066FF18); border: 1px solid #00D4FF30; border-radius: 20px; padding: 22px; margin-bottom: 16px; }
+    .hero-greet { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .hero-name { font-size: 22px; font-weight: 900; margin-bottom: 12px; }
+
+    .session-card { background: var(--surface); border-radius: 16px; border: 1px solid var(--border); padding: 20px; margin-bottom: 12px; text-align: center; }
+    .session-card.hidden { display: none; }
+    .session-card.done-in { border-color: #22C55E40; background: #22C55E08; }
+    .session-card.done-out { border-color: #F9731640; background: #F9731608; }
+    .session-card.disabled { opacity: .55; }
+    .session-icon { font-size: 36px; margin-bottom: 10px; }
+    .session-title { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .session-sub { color: var(--muted); font-size: 12px; margin-bottom: 14px; line-height: 1.5; white-space: pre-line; }
+    .btn-session { width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-session.in { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .btn-session.out { background: linear-gradient(135deg, #F97316, #EA580C); color: #fff; }
+    .btn-session:disabled { background: var(--border); color: var(--muted); cursor: default; }
+
+    .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--muted); font-size: 13px; }
+    .info-val { font-size: 13px; font-weight: 600; }
+
+    .excel-section { margin-bottom: 14px; }
+    .excel-section-title { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; margin-bottom: 10px; }
+    .excel-btns { display: flex; flex-direction: column; gap: 8px; }
+    .excel-btn {
+      display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .excel-btn:active { opacity: .8; }
+    .excel-btn-icon { font-size: 20px; }
+    .excel-btn-sub { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    #excelFileInput { display: none; }
+
+    .form-section { margin-bottom: 20px; }
+    .form-section-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; margin-bottom: 12px; display: block; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 100; display: none; align-items: flex-end; }
+    .modal-overlay.show { display: flex; }
+    .modal-sheet { width: 100%; background: var(--surface); border-radius: 24px 24px 0 0; padding: 20px 20px calc(20px + var(--safe-bottom)); border-top: 1px solid var(--border); max-height: 90dvh; overflow-y: auto; animation: slideUp .3s ease; }
+    .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+    .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
+
+    .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-80px); background: var(--green); color: #fff; padding: 12px 24px; border-radius: 40px; font-size: 14px; font-weight: 700; z-index: 999; transition: transform .35s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; box-shadow: 0 8px 24px #22C55E40; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .site-footer {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 10px 16px calc(10px + var(--safe-bottom));
+      border-top: 1px solid #222;
+      background: #0a0a0a;
+    }
+    .site-footer .footer-brand {
+      font-size: 11px;
+      font-weight: 800;
+      color: #f5f5f5;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+    .site-footer .footer-credit {
+      font-size: 10px;
+      font-weight: 600;
+      color: #666;
+      letter-spacing: .04em;
+    }
+    .login-badge.hidden { display: none; }
+
+    .msg-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .msg-tab {
+      flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .msg-tab.active { background: #fff; color: #000; border-color: #fff; }
+    .msg-textarea {
+      width: 100%; min-height: 120px; padding: 14px 16px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      font-family: inherit; font-size: 14px; resize: vertical; outline: none; margin-bottom: 14px;
+    }
+    .msg-textarea:focus { border-color: #555; }
+    .member-pick-list { max-height: 220px; overflow-y: auto; margin-bottom: 14px; }
+    .member-pick {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; cursor: pointer;
+    }
+    .member-pick.selected { border-color: #fff; background: #111; }
+    .member-pick-check {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+    }
+    .member-pick.selected .member-pick-check { background: #fff; border-color: #fff; color: #000; }
+    .notif-row {
+      background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+      padding: 16px; margin-bottom: 10px; cursor: pointer; transition: opacity .2s, border-color .2s;
+    }
+    .notif-row.unread { border-color: #00D4FF40; background: #00D4FF08; }
+    .notif-row.read { opacity: .55; }
+    .notif-msg { font-size: 14px; line-height: 1.5; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+    .notif-meta { color: var(--muted); font-size: 11px; }
+    .notif-from { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 6px; letter-spacing: .04em; }
+    .ask-card {
+      background: linear-gradient(135deg, #111, #1a1a1a); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    }
+    .ask-card-title { font-size: 15px; font-weight: 800; line-height: 1.45; margin-bottom: 6px; }
+    .ask-card-sub { color: var(--muted); font-size: 12px; line-height: 1.5; margin-bottom: 14px; }
+    .question-row {
+      background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+      padding: 16px; margin-bottom: 10px; cursor: pointer;
+    }
+    .question-row.unread { border-color: #FFD70040; background: #FFD70008; }
+    .question-row.read { opacity: .6; }
+    .question-member { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .question-user { color: var(--muted); font-size: 11px; margin-bottom: 8px; }
+    .question-msg { font-size: 14px; line-height: 1.5; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+    .question-meta { color: var(--muted); font-size: 11px; }
+    .my-question-row {
+      background: var(--surface); border-radius: 12px; border: 1px solid var(--border);
+      padding: 14px; margin-bottom: 8px;
+    }
+    .nav-badge {
+      position: absolute; top: 2px; right: 8px; min-width: 16px; height: 16px; padding: 0 4px;
+      background: var(--red); color: #fff; font-size: 9px; font-weight: 800; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-item { position: relative; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+    .anim-fade { animation: fadeUp .3s ease; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <div id="loginScreen" class="screen active safe-top">
+    <div class="login-card">
+      <div class="logo-wrap">
+        <img src="assets/logo.png" alt="KOÇ GYM" class="logo-img" />
+      </div>
+      <div class="logo-text">KOÇ <span>GYM</span></div>
+      <div class="logo-sub">Salon Yönetim Sistemi</div>
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tabAdmin" onclick="setLoginRole('admin')">🛡 Admin</button>
+        <button type="button" class="role-tab" id="tabMember" onclick="setLoginRole('member')">💪 Üye</button>
+      </div>
+
+      <div id="loginBadge" class="login-badge admin">🛡 ADMİNİSTRATÖR GİRİŞİ</div>
+
+      <div class="field-wrap">
+        <label class="field-label">KULLANICI ADI</label>
+        <input id="inputUser" class="field-input" type="text" autocomplete="username" autocapitalize="none" />
+      </div>
+      <div class="field-wrap">
+        <label class="field-label">ŞİFRE</label>
+        <input id="inputPass" class="field-input" type="password" autocomplete="current-password" />
+      </div>
+      <div id="errorBox" class="error-box">⚠ Kullanıcı adı veya şifre hatalı.</div>
+      <button id="loginBtn" class="btn-primary" onclick="doLogin()">GİRİŞ YAP</button>
+    </div>
+  </div>
+
+  <div id="adminWrap" class="app-wrap">
+    <div id="screenDash" class="screen active safe-top">
+      <div class="topbar">
+        <div class="topbar-logo">KOÇ <span>GYM</span></div>
+        <div class="topbar-admin">🛡 Admin</div>
+      </div>
+      <div class="pad anim-fade">
+        <div style="margin-bottom:18px;">
+          <div class="section-title">Genel Bakış</div>
+          <div id="dashDate" class="section-sub"></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val" id="statTotal">0</div><div class="stat-lbl">Toplam Üye</div></div>
+          <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val" id="statToday">0</div><div class="stat-lbl">Bugün Giriş</div></div>
+          <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-val" id="statActive">0</div><div class="stat-lbl">Aktif Plan</div></div>
+        </div>
+        <div style="margin-bottom:12px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em;">HIZLI İŞLEMLER</div>
+        <div class="action-grid">
+          <button class="action-btn accent" onclick="openAddMember()">
+            <div class="action-icon">➕</div><div class="action-label">Yeni Üye Ekle</div><div class="action-sub">Kayıt oluştur</div>
+          </button>
+          <button class="action-btn" onclick="showAdminTab('checkin')">
+            <div class="action-icon">🏷</div><div class="action-label">Üye Girişi</div><div class="action-sub">Manuel kayıt</div>
+          </button>
+          <button class="action-btn" onclick="showAdminTab('members')">
+            <div class="action-icon">📋</div><div class="action-label">Üye Listesi</div><div class="action-sub">Tümünü gör</div>
+          </button>
+          <button class="action-btn" onclick="showAdminTab('messages')">
+            <div class="action-icon">📨</div><div class="action-label">Mesaj Gönder</div><div class="action-sub">Toplu veya seçili</div>
+          </button>
+          <button class="action-btn" onclick="showAdminTab('history')">
+            <div class="action-icon">🕐</div><div class="action-label">Geçmiş</div><div class="action-sub">Giriş / çıkış</div>
+          </button>
+        </div>
+        <div style="margin-bottom:12px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em;">SON HAREKETLER</div>
+        <div id="dashRecentList"></div>
+      </div>
+    </div>
+
+    <div id="screenCheckin" class="screen safe-top">
+      <div class="topbar"><div class="topbar-logo">KOÇ <span>GYM</span></div><div class="topbar-admin">🛡 Admin</div></div>
+      <div class="pad anim-fade">
+        <div class="section-title">Manuel Giriş / Çıkış</div>
+        <div class="section-sub">Üye hareketlerini kaydet</div>
+        <div id="checkinMemberList"></div>
+      </div>
+    </div>
+
+    <div id="screenMembers" class="screen safe-top">
+      <div class="topbar">
+        <div class="topbar-logo">KOÇ <span>GYM</span></div>
+        <button onclick="openAddMember()" style="background:#fff;border:none;border-radius:20px;padding:6px 14px;color:#000;font-size:12px;font-weight:700;cursor:pointer;">+ Yeni Üye</button>
+      </div>
+      <div class="pad anim-fade">
+        <div class="section-title">Üye Listesi</div>
+        <div id="memberCount" class="section-sub"></div>
+        <div id="memberList"></div>
+      </div>
+    </div>
+
+    <div id="screenHistory" class="screen safe-top">
+      <div class="topbar"><div class="topbar-logo">KOÇ <span>GYM</span></div><div class="topbar-admin">🛡 Admin</div></div>
+      <div class="pad anim-fade">
+        <div class="section-title">Hareket Geçmişi</div>
+        <div class="section-sub">Tüm giriş ve çıkış kayıtları</div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <div id="screenMessages" class="screen safe-top">
+      <div class="topbar"><div class="topbar-logo">KOÇ <span>GYM</span></div><div class="topbar-admin">🛡 Admin</div></div>
+      <div class="pad anim-fade">
+        <div class="section-title">Üye Mesajları</div>
+        <div class="section-sub">Toplu veya seçili üyelere bildirim gönder</div>
+
+        <div class="msg-tabs">
+          <button type="button" class="msg-tab active" id="adminTabSend" onclick="setAdminMsgView('send')">📤 Bildirim Gönder</button>
+          <button type="button" class="msg-tab" id="adminTabQuestions" onclick="setAdminMsgView('questions')">💬 Üye Soruları<span id="adminQBadge" class="nav-badge hidden" style="position:static;margin-left:6px;display:inline-flex;">0</span></button>
+        </div>
+
+        <div id="adminSendWrap">
+        <div class="msg-tabs" style="margin-bottom:14px;">
+          <button type="button" class="msg-tab active" id="msgTabAll" onclick="setMsgMode('all')">📢 Tüm Üyeler</button>
+          <button type="button" class="msg-tab" id="msgTabSelect" onclick="setMsgMode('select')">👤 Seçili Üyeler</button>
+        </div>
+
+        <textarea id="adminMsgText" class="msg-textarea" placeholder="Üyelere gönderilecek mesajı yazın..."></textarea>
+
+        <div id="memberPickWrap" style="display:none;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em;margin-bottom:10px;">ÜYE SEÇİN</div>
+          <div id="memberPickList" class="member-pick-list"></div>
+        </div>
+
+        <div id="msgError" class="error-box"></div>
+        <button class="btn-primary" onclick="sendAdminMessage()" style="margin-bottom:8px;">MESAJI GÖNDER</button>
+        </div>
+
+        <div id="adminQuestionsWrap" style="display:none;">
+          <div class="section-sub" id="adminQSub" style="margin-bottom:14px;">Üyelerden gelen sorular</div>
+          <div id="adminQuestionList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="screenSettings" class="screen safe-top">
+      <div class="topbar"><div class="topbar-logo">KOÇ <span>GYM</span></div></div>
+      <div class="pad anim-fade">
+        <div class="section-title">Sistem</div>
+        <div class="section-sub">Yönetici ayarları</div>
+
+        <div class="card">
+          <div style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:14px;">ADMİN BİLGİLERİ</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);font-size:13px;">Kullanıcı</span><span style="font-size:13px;font-weight:600;">admin</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);font-size:13px;">Rol</span><span style="font-size:13px;font-weight:600;color:var(--gold);">Administratör</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);font-size:13px;">Sistem</span><span style="font-size:13px;font-weight:600;">KOÇ GYM v2.0</span></div>
+          </div>
+        </div>
+
+        <div class="excel-section">
+          <div class="excel-section-title">EXCEL / CSV VERİ YÖNETİMİ</div>
+          <div class="excel-btns">
+            <button class="excel-btn" onclick="exportMembersExcel()">
+              <span class="excel-btn-icon">📤</span>
+              <div><div>Üyeleri Dışa Aktar</div><div class="excel-btn-sub">Ad, kullanıcı, şifre, telefon, kayıt tarihi</div></div>
+            </button>
+            <button class="excel-btn" onclick="exportHistoryExcel()">
+              <span class="excel-btn-icon">📊</span>
+              <div><div>Geçmişi Dışa Aktar</div><div class="excel-btn-sub">Giriş / çıkış kayıtları</div></div>
+            </button>
+            <button class="excel-btn" onclick="document.getElementById('excelFileInput').click()">
+              <span class="excel-btn-icon">📥</span>
+              <div><div>Üyeleri İçe Aktar</div><div class="excel-btn-sub">.csv veya .xlsx dosyası</div></div>
+            </button>
+          </div>
+          <input type="file" id="excelFileInput" accept=".csv,.xlsx,.xls,text/csv" onchange="importMembersExcel(event)" />
+        </div>
+
+        <button onclick="doLogout()" style="width:100%;padding:14px;border-radius:12px;background:transparent;border:1.5px solid var(--border);color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;">Çıkış Yap</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="memberWrap" class="app-wrap">
+    <div id="screenHome" class="screen active safe-top">
+      <div class="topbar">
+        <div class="topbar-logo">KOÇ <span>GYM</span></div>
+        <div class="topbar-right">
+          <button type="button" class="bell-btn" onclick="openNotifications()" aria-label="Bildirimler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bell-badge hidden">0</span>
+          </button>
+          <div class="topbar-avatar" id="topAvatar">AY</div>
+        </div>
+      </div>
+      <div class="pad anim-fade">
+        <div class="hero-card">
+          <div class="hero-greet" id="heroGreet">Merhaba 👋</div>
+          <div class="hero-name" id="heroName">—</div>
+          <span class="plan-badge plan-Premium" id="heroPlan">Premium</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-icon">🏋️</div><div class="stat-val" id="statSessions">0</div><div class="stat-lbl">Seans</div></div>
+          <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-val" id="statStreak">0</div><div class="stat-lbl">Seri (gün)</div></div>
+          <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val" id="statMonth">0</div><div class="stat-lbl">Bu Ay</div></div>
+        </div>
+
+        <div class="session-card" id="checkinCard">
+          <div class="session-icon" id="checkinIcon">🏷</div>
+          <div class="session-title" id="checkinTitle">Salona Giriş</div>
+          <div class="session-sub" id="checkinSub">Salona giriş yapmak için butona basın</div>
+          <button class="btn-session in" id="checkinBtn" onclick="doMemberCheckin()">SALONA GİRİŞ YAP</button>
+        </div>
+
+        <div class="session-card hidden" id="checkoutCard">
+          <div class="session-icon" id="checkoutIcon">🚪</div>
+          <div class="session-title" id="checkoutTitle">Salondan Çıkış</div>
+          <div class="session-sub" id="checkoutSub">Antrenmanınızı bitirdiyseniz çıkış yapın</div>
+          <button class="btn-session out" id="checkoutBtn" onclick="doMemberCheckout()">SALONDAN ÇIKIŞ YAP</button>
+        </div>
+
+        <div style="margin-bottom:12px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em;">SON HAREKETLERİM</div>
+        <div id="homeHistoryList"></div>
+      </div>
+    </div>
+
+    <div id="screenMemHistory" class="screen safe-top">
+      <div class="topbar">
+        <div class="topbar-logo">KOÇ <span>GYM</span></div>
+        <div class="topbar-right">
+          <button type="button" class="bell-btn" onclick="openNotifications()" aria-label="Bildirimler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bell-badge hidden">0</span>
+          </button>
+          <div class="topbar-avatar" id="histAvatar">AY</div>
+        </div>
+      </div>
+      <div class="pad anim-fade">
+        <div class="section-title">Hareket Geçmişim</div>
+        <div class="section-sub" id="memHistorySub">Giriş ve çıkış kayıtları</div>
+        <div id="memHistoryList"></div>
+      </div>
+    </div>
+
+    <div id="screenProfile" class="screen safe-top">
+      <div class="topbar">
+        <div class="topbar-logo">KOÇ <span>GYM</span></div>
+        <div class="topbar-right">
+          <button type="button" class="bell-btn" onclick="openNotifications()" aria-label="Bildirimler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bell-badge hidden">0</span>
+          </button>
+          <div class="topbar-avatar" id="profAvatar">AY</div>
+        </div>
+      </div>
+      <div class="pad anim-fade">
+        <div class="section-title">Profilim</div>
+        <div class="section-sub">Üyelik bilgileriniz</div>
+        <div class="card">
+          <div class="info-row"><span class="info-label">Ad Soyad</span><span class="info-val" id="profName">—</span></div>
+          <div class="info-row"><span class="info-label">Kullanıcı Adı</span><span class="info-val" id="profUser">—</span></div>
+          <div class="info-row"><span class="info-label">Telefon</span><span class="info-val" id="profPhone">—</span></div>
+          <div class="info-row"><span class="info-label">Üyelik Planı</span><span class="info-val" id="profPlan">—</span></div>
+          <div class="info-row"><span class="info-label">Kayıt Tarihi</span><span class="info-val" id="profJoined">—</span></div>
+          <div class="info-row"><span class="info-label">Toplam Seans</span><span class="info-val" id="profSessions">—</span></div>
+        </div>
+        <button onclick="doLogout()" style="width:100%;padding:14px;border-radius:12px;background:transparent;border:1.5px solid var(--border);color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;">Çıkış Yap</button>
+      </div>
+    </div>
+
+    <div id="screenNotifications" class="screen safe-top">
+      <div class="topbar">
+        <div class="topbar-logo">KOÇ <span>GYM</span></div>
+        <div class="topbar-right">
+          <button type="button" class="bell-btn" onclick="openNotifications()" aria-label="Bildirimler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bell-badge hidden">0</span>
+          </button>
+          <div class="topbar-avatar" id="notifAvatar">AY</div>
+        </div>
+      </div>
+      <div class="pad anim-fade">
+        <div class="section-title">Bildirimler</div>
+        <div class="section-sub" id="notifSub">Yönetimden gelen mesajlar</div>
+        <div id="notifList"></div>
+      </div>
+    </div>
+
+    <div id="screenAsk" class="screen safe-top">
+      <div class="topbar">
+        <div class="topbar-logo">KOÇ <span>GYM</span></div>
+        <div class="topbar-right">
+          <button type="button" class="bell-btn" onclick="openNotifications()" aria-label="Bildirimler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bell-badge hidden">0</span>
+          </button>
+          <div class="topbar-avatar" id="askAvatar">AY</div>
+        </div>
+      </div>
+      <div class="pad anim-fade">
+        <div class="section-title">Soru Sor</div>
+        <div class="ask-card">
+          <div class="ask-card-title">KOÇ GYM yönetime mesajla soru sorabilirsiniz</div>
+          <div class="ask-card-sub">Antrenman, üyelik veya salon hakkında sorularınızı buradan iletin.</div>
+          <textarea id="memberQuestionText" class="msg-textarea" placeholder="Sorunuzu yazın..." style="margin-bottom:10px;min-height:100px;"></textarea>
+          <div id="askError" class="error-box"></div>
+          <button class="btn-primary" onclick="sendMemberQuestion()">SORUYU GÖNDER</button>
+        </div>
+        <div style="margin-bottom:10px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em;">GÖNDERDİĞİM SORULAR</div>
+        <div id="myQuestionList"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav id="adminNav" class="bottom-nav">
+    <div class="nav-items">
+      <button class="nav-item active" id="nav-dashboard" onclick="showAdminTab('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Panel
+      </button>
+      <button class="nav-item" id="nav-checkin" onclick="showAdminTab('checkin')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/></svg>Giriş
+      </button>
+      <button class="nav-item" id="nav-add" onclick="openAddMember()" style="color:#fff;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Üye Ekle
+      </button>
+      <button class="nav-item" id="nav-members" onclick="showAdminTab('members')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Üyeler
+      </button>
+      <button class="nav-item" id="nav-messages" onclick="showAdminTab('messages')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Mesaj
+      </button>
+      <button class="nav-item" id="nav-settings" onclick="showAdminTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>Ayarlar
+      </button>
+    </div>
+  </nav>
+
+  <nav id="memberNav" class="bottom-nav">
+    <div class="nav-items">
+      <button class="nav-item active" id="mnav-home" onclick="showMemberTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Ana Sayfa
+      </button>
+      <button class="nav-item" id="mnav-notifications" onclick="openNotifications()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Bildirim
+      </button>
+      <button class="nav-item" id="mnav-ask" onclick="showMemberTab('ask')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Soru Sor
+      </button>
+      <button class="nav-item" id="mnav-history" onclick="showMemberTab('history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Geçmiş
+      </button>
+      <button class="nav-item" id="mnav-profile" onclick="showMemberTab('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil
+      </button>
+    </div>
+  </nav>
+
+  <footer id="siteFooter" class="site-footer">
+    <div class="footer-brand">2026 KOÇ GYM</div>
+    <div class="footer-credit">MEDİA YZC</div>
+  </footer>
+
+</div>
+
+<div id="addModal" class="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">➕ Yeni Üye Ekle</div>
+    <div class="form-section">
+      <span class="form-section-label">KİŞİSEL BİLGİLER</span>
+      <div class="field-wrap"><label class="field-label">AD SOYAD</label><input id="newName" class="field-input" type="text" placeholder="Ahmet Yılmaz" /></div>
+      <div class="field-wrap"><label class="field-label">KULLANICI ADI</label><input id="newUsername" class="field-input" type="text" placeholder="ahmet.yilmaz" autocapitalize="none" /></div>
+      <div class="field-wrap"><label class="field-label">ŞİFRE</label><input id="newPassword" class="field-input" type="text" placeholder="En az 4 karakter" /></div>
+      <div class="field-wrap"><label class="field-label">TELEFON</label><input id="newPhone" class="field-input" type="tel" inputmode="tel" placeholder="05XX XXX XX XX" /></div>
+    </div>
+    <div class="form-section">
+      <span class="form-section-label">ÜYELİK</span>
+      <div class="field-wrap">
+        <label class="field-label">ÜYELİK PLANI</label>
+        <select id="newPlan" class="field-select">
+          <option value="Standart">Standart</option>
+          <option value="Premium">Premium</option>
+          <option value="VIP">VIP</option>
+        </select>
+      </div>
+    </div>
+    <div id="addError" class="error-box"></div>
+    <button class="btn-primary" onclick="doAddMember()" style="margin-bottom:10px;">ÜYEYİ KAYDET</button>
+    <button onclick="closeAddMember()" class="btn-secondary">İptal</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const ADMIN = { username: 'admin', password: 'admin123' };
+const PG = { users: 'powergym_users', checkins: 'powergym_checkins', nextId: 'powergym_nextId', role: 'powergym_role', memberId: 'powergym_member_id', notifications: 'kocgym_notifications', notifId: 'kocgym_notif_id', questions: 'kocgym_member_questions', questionId: 'kocgym_question_id' };
+const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+const DEFAULTS = {
+  users: [
+    { id:1, username:'ahmet.yilmaz', password:'1234', phone:'05321234567', name:'Ahmet Yılmaz', plan:'Premium', avatar:'AY', joined:'2024-01-15', sessions:142, streak:12 },
+    { id:2, username:'fatma.kaya', password:'1234', phone:'05339876543', name:'Fatma Kaya', plan:'Standart', avatar:'FK', joined:'2024-03-20', sessions:87, streak:5 },
+    { id:3, username:'mehmet.demir', password:'1234', phone:'05425554433', name:'Mehmet Demir', plan:'VIP', avatar:'MD', joined:'2023-11-10', sessions:210, streak:28 }
+  ],
+  checkins: [
+    { userId:1, type:'giris', time:'08:32', date:'Bugün', dateKey:'' },
+    { userId:3, type:'giris', time:'07:15', date:'Bugün', dateKey:'' },
+    { userId:2, type:'giris', time:'18:45', date:'Dün', dateKey:'' }
+  ],
+  nextId: 4
+};
+
+let USERS, checkins, nextId, notifications, nextNotifId, memberQuestions, nextQuestionId, currentRole, currentUser, loginRole = 'admin';
+let msgMode = 'all';
+let adminMsgView = 'send';
+let selectedMsgMembers = new Set();
+
+function todayKey() { return new Date().toISOString().split('T')[0]; }
+
+function formatFullDate(d = new Date()) {
+  return d.getDate() + ' ' + MONTHS_TR[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function formatTime(d = new Date()) {
+  return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+}
+
+function normalizeCheckin(c) {
+  if (!c.type) c.type = 'giris';
+  if (!c.dateKey && (c.date === 'Bugün' || !c.date || c.date.includes(String(new Date().getFullYear())))) {
+    if (c.date === 'Bugün') c.dateKey = todayKey();
+    else if (!c.date || c.date === 'Dün') c.dateKey = c.date === 'Dün' ? '' : todayKey();
+    else c.dateKey = todayKey();
+  }
+  if (c.date === 'Bugün' || c.date === 'Dün') {
+    const now = new Date();
+    if (c.date === 'Bugün') c.date = formatFullDate(now);
+    else { const y = new Date(now); y.setDate(y.getDate() - 1); c.date = formatFullDate(y); }
+  }
+  return c;
+}
+
+function loadStore() {
+  try {
+    USERS = (JSON.parse(localStorage.getItem(PG.users)) || DEFAULTS.users.slice()).map(normalizeUser);
+    checkins = (JSON.parse(localStorage.getItem(PG.checkins)) || DEFAULTS.checkins.slice()).map(normalizeCheckin);
+    nextId = parseInt(localStorage.getItem(PG.nextId), 10) || DEFAULTS.nextId;
+    notifications = JSON.parse(localStorage.getItem(PG.notifications)) || [];
+    nextNotifId = parseInt(localStorage.getItem(PG.notifId), 10) || 1;
+    memberQuestions = JSON.parse(localStorage.getItem(PG.questions)) || [];
+    nextQuestionId = parseInt(localStorage.getItem(PG.questionId), 10) || 1;
+  } catch {
+    USERS = DEFAULTS.users.slice().map(normalizeUser);
+    checkins = DEFAULTS.checkins.slice().map(normalizeCheckin);
+    nextId = DEFAULTS.nextId;
+    notifications = [];
+    nextNotifId = 1;
+    memberQuestions = [];
+    nextQuestionId = 1;
+  }
+}
+
+function saveQuestions() {
+  localStorage.setItem(PG.questions, JSON.stringify(memberQuestions));
+  localStorage.setItem(PG.questionId, String(nextQuestionId));
+}
+
+function saveNotifications() {
+  localStorage.setItem(PG.notifications, JSON.stringify(notifications));
+  localStorage.setItem(PG.notifId, String(nextNotifId));
+}
+
+function normalizePhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length === 10 && digits[0] === '5') return '0' + digits;
+  if (digits.length === 11 && digits[0] === '0') return digits;
+  if (digits.length === 12 && digits.startsWith('90')) return '0' + digits.slice(2);
+  return digits;
+}
+
+function formatPhoneDisplay(phone) {
+  const p = normalizePhone(phone);
+  if (p.length === 11) return p.slice(0, 4) + ' ' + p.slice(4, 7) + ' ' + p.slice(7, 9) + ' ' + p.slice(9);
+  return p || '—';
+}
+
+function normalizeJoined(raw) {
+  const s = String(raw || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if (/^\d{2}[./]\d{2}[./]\d{4}$/.test(s)) {
+    const parts = s.split(/[./]/);
+    return parts[2] + '-' + parts[1].padStart(2, '0') + '-' + parts[0].padStart(2, '0');
+  }
+  return s || todayKey();
+}
+
+function normalizeUser(u) {
+  u.phone = normalizePhone(u.phone);
+  u.joined = normalizeJoined(u.joined);
+  if (!u.phone && u.id) u.phone = '';
+  return u;
+}
+
+function getRowVal(row, keys) {
+  for (let i = 0; i < keys.length; i++) {
+    const val = row[keys[i]];
+    if (val !== undefined && String(val).trim() !== '') return String(val).trim();
+  }
+  return '';
+}
+
+function parseMemberRow(row) {
+  const name = getRowVal(row, ['ad soyad', 'adsoyad', 'name', 'ad']);
+  const username = getRowVal(row, ['kullanici adi', 'kullaniciadi', 'username', 'kullanıcı adi']).toLowerCase().replace(/\s+/g, '');
+  const password = getRowVal(row, ['sifre', 'şifre', 'password']);
+  const phone = normalizePhone(getRowVal(row, ['telefon', 'telefon numarasi', 'telefon numarası', 'phone', 'gsm']));
+  const joined = normalizeJoined(getRowVal(row, ['kayit tarihi', 'kayıt tarihi', 'joined', 'tarih']));
+  const plan = getRowVal(row, ['plan', 'üyelik', 'uyelik']) || 'Standart';
+  return { name, username, password, phone, joined, plan };
+}
+
+function saveStore() {
+  localStorage.setItem(PG.users, JSON.stringify(USERS));
+  localStorage.setItem(PG.checkins, JSON.stringify(checkins));
+  localStorage.setItem(PG.nextId, String(nextId));
+}
+
+function findMember(username, password) {
+  return USERS.find(u => u.username === username && u.password === password);
+}
+
+function getMemberLogs(userId) {
+  return checkins.filter(c => c.userId === userId);
+}
+
+function isTodayEntry(c) {
+  return c.dateKey === todayKey() || c.date === formatFullDate();
+}
+
+function getTodayLogs(userId) {
+  return checkins.filter(c => c.userId === userId && isTodayEntry(c));
+}
+
+function getLastTodayLog(userId) {
+  return getTodayLogs(userId)[0] || null;
+}
+
+function isInsideGym(userId) {
+  const last = getLastTodayLog(userId);
+  return last !== null && last.type === 'giris';
+}
+
+function hasCheckedInToday(userId) {
+  return getTodayLogs(userId).some(c => c.type === 'giris');
+}
+
+function hasCheckedOutToday(userId) {
+  return getTodayLogs(userId).some(c => c.type === 'cikis');
+}
+
+function getTodayEntry(userId, type) {
+  return getTodayLogs(userId).find(c => c.type === type) || null;
+}
+
+function recordMovement(uid, type) {
+  const u = USERS.find(x => x.id === uid);
+  if (!u) return null;
+  const now = new Date();
+  const entry = { userId: uid, type, time: formatTime(now), date: formatFullDate(now), dateKey: todayKey() };
+  checkins.unshift(entry);
+  if (type === 'giris') { u.sessions = (u.sessions || 0) + 1; u.streak = (u.streak || 0) + 1; }
+  saveStore();
+  return entry;
+}
+
+function movementLabel(type) { return type === 'cikis' ? 'Çıkış' : 'Giriş'; }
+function movementBadge(type) { return type === 'cikis' ? 'badge-orange' : 'badge-green'; }
+function movementIcon(type) { return type === 'cikis' ? '🚪' : '🏋️'; }
+
+function historyRowHtml(c, u) {
+  const name = u ? u.name : 'Üye';
+  const avatar = u ? u.avatar : '?';
+  return `<div class="history-row">
+    <div class="avatar-sm" style="width:38px;height:38px;font-size:12px;">${avatar}</div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-weight:700;font-size:13px;">${name}</div>
+      <div class="history-time">${c.date} · ${c.time}</div>
+    </div>
+    <div class="${movementBadge(c.type)}">${movementLabel(c.type)}</div>
+  </div>`;
+}
+
+function memberHistoryRow(c) {
+  return `<div class="history-row">
+    <div style="font-size:22px;">${movementIcon(c.type)}</div>
+    <div style="flex:1;">
+      <div style="font-weight:700;font-size:13px;">Salon ${movementLabel(c.type)}</div>
+      <div class="history-time">${c.date} · ${c.time}</div>
+    </div>
+    <div class="${movementBadge(c.type)}">${movementLabel(c.type)}</div>
+  </div>`;
+}
+
+/* ── Bildirimler ── */
+function getMemberNotifications(userId) {
+  return notifications.filter(n => n.userId === userId);
+}
+
+function getUnreadCount(userId) {
+  return getMemberNotifications(userId).filter(n => !n.read).length;
+}
+
+function sendNotificationsToUsers(userIds, message) {
+  const text = message.trim();
+  if (!text) return 0;
+  const now = new Date();
+  const entry = { time: formatTime(now), date: formatFullDate(now), dateKey: todayKey() };
+  let sent = 0;
+  userIds.forEach(uid => {
+    if (!USERS.find(u => u.id === uid)) return;
+    notifications.unshift({
+      id: nextNotifId++,
+      userId: uid,
+      message: text,
+      time: entry.time,
+      date: entry.date,
+      dateKey: entry.dateKey,
+      read: false
+    });
+    sent++;
+  });
+  saveNotifications();
+  return sent;
+}
+
+function markNotificationRead(notifId) {
+  const n = notifications.find(x => x.id === notifId);
+  if (!n || n.read) return false;
+  n.read = true;
+  saveNotifications();
+  return true;
+}
+
+function clickNotification(notifId) {
+  if (!currentUser) return;
+  const n = notifications.find(x => x.id === notifId && x.userId === currentUser.id);
+  if (!n) return;
+  if (!n.read) {
+    n.read = true;
+    saveNotifications();
+  }
+  fillNotifications();
+}
+
+function updateBellBadge() {
+  if (!currentUser) return;
+  const count = getUnreadCount(currentUser.id);
+  document.querySelectorAll('.bell-badge').forEach(el => {
+    if (count > 0) {
+      el.textContent = count > 9 ? '9+' : String(count);
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+}
+
+function setAdminMsgView(view) {
+  adminMsgView = view;
+  document.getElementById('adminTabSend').classList.toggle('active', view === 'send');
+  document.getElementById('adminTabQuestions').classList.toggle('active', view === 'questions');
+  document.getElementById('adminSendWrap').style.display = view === 'send' ? '' : 'none';
+  document.getElementById('adminQuestionsWrap').style.display = view === 'questions' ? '' : 'none';
+  if (view === 'questions') fillAdminQuestions();
+}
+
+function getUnreadQuestionCount() {
+  return memberQuestions.filter(q => !q.read).length;
+}
+
+function updateAdminQuestionBadge() {
+  const badge = document.getElementById('adminQBadge');
+  if (!badge) return;
+  const count = getUnreadQuestionCount();
+  if (count > 0) {
+    badge.textContent = count > 9 ? '9+' : String(count);
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+function getMemberQuestions(userId) {
+  return memberQuestions.filter(q => q.userId === userId);
+}
+
+function sendMemberQuestion() {
+  if (!currentUser) return;
+  const text = document.getElementById('memberQuestionText').value.trim();
+  const err = document.getElementById('askError');
+  err.classList.remove('show');
+  if (!text) { err.textContent = '⚠ Sorunuzu yazın.'; err.classList.add('show'); return; }
+  const now = new Date();
+  memberQuestions.unshift({
+    id: nextQuestionId++,
+    userId: currentUser.id,
+    userName: currentUser.name,
+    username: currentUser.username,
+    message: text,
+    time: formatTime(now),
+    date: formatFullDate(now),
+    dateKey: todayKey(),
+    read: false
+  });
+  saveQuestions();
+  document.getElementById('memberQuestionText').value = '';
+  fillMemberAsk();
+  showToast('✅ Sorunuz yönetime iletildi');
+}
+
+function fillMemberAsk() {
+  if (!currentUser) return;
+  document.getElementById('askAvatar').textContent = currentUser.avatar;
+  updateBellBadge();
+  const list = getMemberQuestions(currentUser.id);
+  document.getElementById('myQuestionList').innerHTML = list.length
+    ? list.map(q => `<div class="my-question-row">
+        <div class="question-msg">${escapeHtml(q.message)}</div>
+        <div class="question-meta">${q.date} · ${q.time}</div>
+      </div>`).join('')
+    : '<div style="color:var(--faint);font-size:13px;text-align:center;padding:20px 0;">Henüz soru göndermediniz</div>';
+}
+
+function clickAdminQuestion(qid) {
+  const q = memberQuestions.find(x => x.id === qid);
+  if (!q) return;
+  if (!q.read) {
+    q.read = true;
+    saveQuestions();
+  }
+  fillAdminQuestions();
+  updateAdminQuestionBadge();
+}
+
+function questionRowHtml(q) {
+  return `<div class="question-row ${q.read ? 'read' : 'unread'}" onclick="clickAdminQuestion(${q.id})">
+    <div class="question-member">${escapeHtml(q.userName)}</div>
+    <div class="question-user">@${escapeHtml(q.username)}</div>
+    <div class="question-msg">${escapeHtml(q.message)}</div>
+    <div class="question-meta">${q.date} · ${q.time}${q.read ? '' : ' · Yeni'}</div>
+  </div>`;
+}
+
+function fillAdminQuestions() {
+  updateAdminQuestionBadge();
+  const unread = getUnreadQuestionCount();
+  document.getElementById('adminQSub').textContent = memberQuestions.length
+    ? memberQuestions.length + ' soru' + (unread ? ' · ' + unread + ' yeni' : '')
+    : 'Henüz soru gelmedi';
+  document.getElementById('adminQuestionList').innerHTML = memberQuestions.length
+    ? memberQuestions.map(q => questionRowHtml(q)).join('')
+    : '<div style="color:var(--faint);font-size:13px;text-align:center;padding:40px 0;">Üyelerden henüz soru yok</div>';
+}
+
+function setMsgMode(mode) {
+  msgMode = mode;
+  document.getElementById('msgTabAll').classList.toggle('active', mode === 'all');
+  document.getElementById('msgTabSelect').classList.toggle('active', mode === 'select');
+  document.getElementById('memberPickWrap').style.display = mode === 'select' ? '' : 'none';
+  document.getElementById('msgError').classList.remove('show');
+  if (mode === 'select') fillMemberPickList();
+}
+
+function fillMemberPickList() {
+  selectedMsgMembers = new Set();
+  document.getElementById('memberPickList').innerHTML = USERS.map(u => `
+    <div class="member-pick" id="pick-${u.id}" onclick="toggleMemberPick(${u.id})">
+      <div class="member-pick-check" id="pickCheck-${u.id}"></div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:13px;">${u.name}</div>
+        <div style="color:var(--muted);font-size:11px;">@${u.username}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleMemberPick(id) {
+  if (selectedMsgMembers.has(id)) selectedMsgMembers.delete(id);
+  else selectedMsgMembers.add(id);
+  const row = document.getElementById('pick-' + id);
+  const check = document.getElementById('pickCheck-' + id);
+  if (row) row.classList.toggle('selected', selectedMsgMembers.has(id));
+  if (check) check.textContent = selectedMsgMembers.has(id) ? '✓' : '';
+}
+
+function sendAdminMessage() {
+  const text = document.getElementById('adminMsgText').value.trim();
+  const err = document.getElementById('msgError');
+  err.classList.remove('show');
+  if (!text) { err.textContent = '⚠ Mesaj metni boş olamaz.'; err.classList.add('show'); return; }
+  let userIds = [];
+  if (msgMode === 'all') userIds = USERS.map(u => u.id);
+  else {
+    userIds = Array.from(selectedMsgMembers);
+    if (!userIds.length) { err.textContent = '⚠ En az bir üye seçin.'; err.classList.add('show'); return; }
+  }
+  const sent = sendNotificationsToUsers(userIds, text);
+  document.getElementById('adminMsgText').value = '';
+  selectedMsgMembers.clear();
+  if (msgMode === 'select') fillMemberPickList();
+  showToast('📨 ' + sent + ' üyeye bildirim gönderildi');
+}
+
+function fillAdminMessages() {
+  document.getElementById('adminMsgText').value = '';
+  document.getElementById('msgError').classList.remove('show');
+  setMsgMode('all');
+  setAdminMsgView(adminMsgView || 'send');
+  updateAdminQuestionBadge();
+}
+
+function notifRowHtml(n) {
+  const cls = n.read ? 'read' : 'unread';
+  return `<div class="notif-row ${cls}" onclick="clickNotification(${n.id})">
+    <div class="notif-from">🛡 KOÇ GYM Yönetim</div>
+    <div class="notif-msg">${escapeHtml(n.message)}</div>
+    <div class="notif-meta">${n.date} · ${n.time}${n.read ? '' : ' · Okunmadı'}</div>
+  </div>`;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function fillNotifications() {
+  if (!currentUser) return;
+  const list = getMemberNotifications(currentUser.id);
+  const unread = list.filter(n => !n.read).length;
+  document.getElementById('notifSub').textContent = list.length
+    ? list.length + ' bildirim' + (unread ? ' · ' + unread + ' okunmamış' : '')
+    : 'Henüz bildirim yok';
+  document.getElementById('notifList').innerHTML = list.length
+    ? list.map(n => notifRowHtml(n)).join('')
+    : '<div style="color:var(--faint);font-size:13px;text-align:center;padding:40px 0;">Bildirim kutunuz boş</div>';
+  updateBellBadge();
+}
+
+function openNotifications() {
+  if (!currentUser) return;
+  fillNotifications();
+  showMemberTab('notifications');
+}
+
+/* ── Excel / CSV ── */
+function downloadFile(content, filename, mime) {
+  const blob = new Blob(['\ufeff' + content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function csvEscape(val) {
+  const s = String(val ?? '');
+  return s.includes(',') || s.includes('"') || s.includes('\n') ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function exportMembersExcel() {
+  const header = 'Ad Soyad,Kullanici Adi,Sifre,Telefon,Kayit Tarihi';
+  const sorted = USERS.slice().sort((a, b) => (a.joined < b.joined ? 1 : -1) || a.name.localeCompare(b.name, 'tr'));
+  const rows = sorted.map(u => [
+    u.name,
+    u.username,
+    u.password,
+    normalizePhone(u.phone),
+    normalizeJoined(u.joined)
+  ].map(csvEscape));
+  downloadFile([header, ...rows].join('\n'), 'kocgym-uyeler.csv', 'text/csv;charset=utf-8');
+  showToast('📤 Üye listesi dışa aktarıldı');
+}
+
+function exportHistoryExcel() {
+  const header = 'Uye Adi,Kullanici Adi,Tur,Tarih,Saat';
+  const rows = checkins.map(c => {
+    const u = USERS.find(x => x.id === c.userId);
+    return [u ? u.name : '', u ? u.username : '', movementLabel(c.type), c.date, c.time].map(csvEscape).join(',');
+  });
+  downloadFile([header, ...rows].join('\n'), 'kocgym-gecmis.csv', 'text/csv;charset=utf-8');
+  showToast('📤 Geçmiş dışa aktarıldı');
+}
+
+function parseCSV(text) {
+  const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
+  if (!lines.length) return [];
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+  return lines.slice(1).map(line => {
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; continue; }
+      if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    cols.push(cur.trim());
+    const row = {};
+    headers.forEach((h, i) => { row[h] = cols[i] || ''; });
+    return row;
+  });
+}
+
+function importMembersExcel(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const rows = parseCSV(e.target.result);
+      if (!rows.length) { showToast('⚠ Dosyada veri bulunamadı'); return; }
+      let added = 0, updated = 0, skipped = 0;
+      rows.forEach(row => {
+        const data = parseMemberRow(row);
+        if (!data.name || !data.username || !data.password || !data.phone) { skipped++; return; }
+        if (data.password.length < 4) { skipped++; return; }
+        if (normalizePhone(data.phone).length < 10) { skipped++; return; }
+        const existing = USERS.find(u => u.username === data.username);
+        if (existing) {
+          existing.name = data.name;
+          existing.password = data.password;
+          existing.phone = normalizePhone(data.phone);
+          existing.joined = data.joined;
+          if (data.plan) existing.plan = data.plan;
+          existing.avatar = data.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+          updated++;
+          return;
+        }
+        USERS.push(normalizeUser({
+          id: nextId++,
+          username: data.username,
+          password: data.password,
+          phone: data.phone,
+          name: data.name,
+          plan: data.plan,
+          avatar: data.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2),
+          joined: data.joined,
+          sessions: 0,
+          streak: 0
+        }));
+        added++;
+      });
+      saveStore();
+      refreshAdmin();
+      showToast('📥 ' + added + ' yeni, ' + updated + ' güncellendi' + (skipped ? ', ' + skipped + ' atlandı' : ''));
+    } catch {
+      showToast('⚠ Dosya okunamadı');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+/* ── Giriş ── */
+function setLoginRole(role) {
+  loginRole = role;
+  document.getElementById('tabAdmin').classList.toggle('active', role === 'admin');
+  document.getElementById('tabMember').classList.toggle('active member-tab', role === 'member');
+  const badge = document.getElementById('loginBadge');
+  const loginBtn = document.getElementById('loginBtn');
+  if (role === 'admin') {
+    badge.className = 'login-badge admin';
+    badge.textContent = '🛡 ADMİNİSTRATÖR GİRİŞİ';
+    loginBtn.classList.remove('member-mode');
+  } else {
+    badge.className = 'login-badge admin hidden';
+    badge.textContent = '';
+    loginBtn.classList.add('member-mode');
+  }
+  document.getElementById('errorBox').classList.remove('show');
+}
+
+function doLogin() {
+  const u = document.getElementById('inputUser').value.trim();
+  const uLower = u.toLowerCase().replace(/\s+/g, '');
+  const p = document.getElementById('inputPass').value;
+  const btn = document.getElementById('loginBtn');
+  const err = document.getElementById('errorBox');
+  err.classList.remove('show');
+  btn.textContent = 'Doğrulanıyor...';
+  btn.disabled = true;
+  setTimeout(() => {
+    loadStore();
+    let ok = false;
+    if (loginRole === 'admin' && u === ADMIN.username && p === ADMIN.password) {
+      currentRole = 'admin';
+      localStorage.setItem(PG.role, 'admin');
+      localStorage.removeItem(PG.memberId);
+      initAdminApp();
+      ok = true;
+    } else if (loginRole === 'member') {
+      const member = findMember(uLower, p);
+      if (member) {
+        currentRole = 'member';
+        currentUser = member;
+        localStorage.setItem(PG.role, 'member');
+        localStorage.setItem(PG.memberId, String(member.id));
+        initMemberApp();
+        ok = true;
+      }
+    }
+    if (!ok) {
+      err.classList.add('show');
+      ['inputUser', 'inputPass'].forEach(id => document.getElementById(id).classList.add('error'));
+    }
+    btn.textContent = 'GİRİŞ YAP';
+    btn.disabled = false;
+  }, 600);
+}
+
+['inputUser', 'inputPass'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+    document.getElementById(id).classList.remove('error');
+  });
+});
+
+function hideLogin() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('loginScreen').classList.remove('active');
+}
+
+function doLogout() {
+  currentRole = null;
+  currentUser = null;
+  localStorage.removeItem(PG.role);
+  localStorage.removeItem(PG.memberId);
+  document.getElementById('adminWrap').classList.remove('show');
+  document.getElementById('memberWrap').classList.remove('show');
+  document.getElementById('adminNav').classList.remove('show');
+  document.getElementById('memberNav').classList.remove('show');
+  document.getElementById('inputUser').value = '';
+  document.getElementById('inputPass').value = '';
+  document.getElementById('errorBox').classList.remove('show');
+  const ls = document.getElementById('loginScreen');
+  ls.style.display = '';
+  ls.classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ── Admin ── */
+function initAdminApp() {
+  hideLogin();
+  document.getElementById('adminWrap').classList.add('show');
+  document.getElementById('adminNav').classList.add('show');
+  refreshAdmin();
+  showAdminTab('dashboard');
+}
+
+function refreshAdmin() {
+  fillDashboard();
+  fillCheckinTab();
+  fillMembers();
+  fillHistory();
+  fillAdminMessages();
+  updateAdminQuestionBadge();
+}
+
+function fillDashboard() {
+  const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const now = new Date();
+  document.getElementById('dashDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${MONTHS_TR[now.getMonth()]}`;
+  document.getElementById('statTotal').textContent = USERS.length;
+  document.getElementById('statToday').textContent = checkins.filter(c => c.type === 'giris' && isTodayEntry(c)).length;
+  document.getElementById('statActive').textContent = USERS.filter(u => u.plan !== 'Standart').length;
+  const recent = checkins.slice(0, 3);
+  document.getElementById('dashRecentList').innerHTML = recent.length
+    ? recent.map(c => { const u = USERS.find(x => x.id === c.userId); return u ? historyRowHtml(c, u) : ''; }).join('')
+    : '<div style="color:var(--faint);font-size:13px;text-align:center;padding:20px 0;">Henüz kayıt yok</div>';
+}
+
+function fillCheckinTab() {
+  document.getElementById('checkinMemberList').innerHTML = USERS.map(u => {
+    const inside = isInsideGym(u.id);
+    return `<div class="member-row">
+      <div class="avatar-sm">${u.avatar}</div>
+      <div class="member-info"><div class="member-name">${u.name}</div><div class="member-user">@${u.username}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="plan-badge plan-${u.plan}">${u.plan}</div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="adminRecordMovement(${u.id},'giris')" ${inside ? 'disabled style="opacity:.4;"' : ''} style="padding:6px 10px;border-radius:8px;background:#fff;border:none;color:#000;font-size:10px;font-weight:700;cursor:pointer;">Giriş</button>
+          <button onclick="adminRecordMovement(${u.id},'cikis')" ${!inside ? 'disabled style="opacity:.4;"' : ''} style="padding:6px 10px;border-radius:8px;background:#F97316;border:none;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">Çıkış</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function adminRecordMovement(uid, type) {
+  const u = USERS.find(x => x.id === uid);
+  if (!u) return;
+  if (type === 'giris' && isInsideGym(uid)) return;
+  if (type === 'cikis' && !isInsideGym(uid)) return;
+  const entry = recordMovement(uid, type);
+  fillCheckinTab();
+  fillHistory();
+  fillDashboard();
+  showToast('✅ ' + u.name + ' — ' + movementLabel(type) + ': ' + entry.date + ' ' + entry.time);
+}
+
+function fillMembers() {
+  document.getElementById('memberCount').textContent = USERS.length + ' aktif üye';
+  document.getElementById('memberList').innerHTML = USERS.map(u => `
+    <div class="member-row">
+      <div class="avatar-sm">${u.avatar}</div>
+      <div class="member-info">
+        <div class="member-name">${u.name}</div>
+        <div class="member-user">@${u.username}</div>
+        <div style="color:var(--faint);font-size:11px;margin-top:2px;">${formatPhoneDisplay(u.phone)} · ${u.sessions} seans</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="plan-badge plan-${u.plan}">${u.plan}</div>
+        <button class="btn-del" onclick="deleteMember(${u.id})">Sil</button>
+      </div>
+    </div>`).join('');
+}
+
+function deleteMember(id) {
+  const u = USERS.find(x => x.id === id);
+  if (!u || !confirm(u.name + ' üyesini silmek istediğinize emin misiniz?')) return;
+  USERS = USERS.filter(x => x.id !== id);
+  checkins = checkins.filter(c => c.userId !== id);
+  notifications = notifications.filter(n => n.userId !== id);
+  memberQuestions = memberQuestions.filter(q => q.userId !== id);
+  saveStore();
+  saveNotifications();
+  saveQuestions();
+  refreshAdmin();
+  showToast('🗑 ' + u.name + ' silindi');
+}
+
+function fillHistory() {
+  document.getElementById('historyList').innerHTML = checkins.length
+    ? checkins.map(c => { const u = USERS.find(x => x.id === c.userId); return u ? historyRowHtml(c, u) : ''; }).join('')
+    : '<div style="color:var(--faint);font-size:13px;text-align:center;padding:40px 0;">Kayıt bulunamadı</div>';
+}
+
+function openAddMember() {
+  document.getElementById('newName').value = '';
+  document.getElementById('newUsername').value = '';
+  document.getElementById('newPassword').value = '';
+  document.getElementById('newPhone').value = '';
+  document.getElementById('newPlan').value = 'Standart';
+  document.getElementById('addError').classList.remove('show');
+  document.getElementById('addModal').classList.add('show');
+}
+function closeAddMember() { document.getElementById('addModal').classList.remove('show'); }
+function closeModalOutside(e) { if (e.target === document.getElementById('addModal')) closeAddMember(); }
+
+function doAddMember() {
+  const name = document.getElementById('newName').value.trim();
+  const username = document.getElementById('newUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+  const password = document.getElementById('newPassword').value.trim();
+  const phone = normalizePhone(document.getElementById('newPhone').value);
+  const plan = document.getElementById('newPlan').value;
+  const err = document.getElementById('addError');
+  if (!name || !username || !password || !phone) { err.textContent = '⚠ Tüm alanları doldurun.'; err.classList.add('show'); return; }
+  if (password.length < 4) { err.textContent = '⚠ Şifre en az 4 karakter olmalı.'; err.classList.add('show'); return; }
+  if (phone.length < 10) { err.textContent = '⚠ Geçerli bir telefon numarası girin.'; err.classList.add('show'); return; }
+  if (USERS.find(u => u.username === username)) { err.textContent = '⚠ Bu kullanıcı adı zaten kullanımda.'; err.classList.add('show'); return; }
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  USERS.push(normalizeUser({
+    id: nextId++, username, password, phone, name, plan,
+    avatar: initials,
+    joined: todayKey(),
+    sessions: 0,
+    streak: 0
+  }));
+  saveStore();
+  closeAddMember();
+  refreshAdmin();
+  showToast('✅ ' + name + ' başarıyla eklendi!');
+  showAdminTab('members');
+}
+
+function showAdminTab(tab) {
+  const map = { dashboard:'screenDash', checkin:'screenCheckin', members:'screenMembers', history:'screenHistory', messages:'screenMessages', settings:'screenSettings' };
+  Object.entries(map).forEach(([k, v]) => document.getElementById(v).classList.toggle('active', k === tab));
+  document.querySelectorAll('#adminNav .nav-item').forEach(btn => btn.classList.toggle('active', btn.id === 'nav-' + tab));
+  if (tab === 'history') fillHistory();
+  if (tab === 'checkin') fillCheckinTab();
+  if (tab === 'dashboard') fillDashboard();
+  if (tab === 'messages') fillAdminMessages();
+}
+
+/* ── Üye ── */
+function initMemberApp() {
+  hideLogin();
+  document.getElementById('memberWrap').classList.add('show');
+  document.getElementById('memberNav').classList.add('show');
+  refreshMember();
+  showMemberTab('home');
+}
+
+function refreshMember() {
+  loadStore();
+  const id = parseInt(localStorage.getItem(PG.memberId), 10);
+  currentUser = USERS.find(u => u.id === id) || currentUser;
+  fillMemberHome();
+  fillMemberHistory();
+  fillMemberProfile();
+  fillNotifications();
+  fillMemberAsk();
+}
+
+function fillMemberHome() {
+  const u = currentUser;
+  const hours = new Date().getHours();
+  const greet = hours < 12 ? 'Günaydın ☀️' : hours < 18 ? 'İyi günler 👋' : 'İyi akşamlar 🌙';
+  document.getElementById('heroGreet').textContent = greet;
+  document.getElementById('heroName').textContent = u.name;
+  const planEl = document.getElementById('heroPlan');
+  planEl.textContent = u.plan;
+  planEl.className = 'plan-badge plan-' + u.plan;
+  document.getElementById('statSessions').textContent = u.sessions || 0;
+  document.getElementById('statStreak').textContent = u.streak || 0;
+  document.getElementById('statMonth').textContent = getMemberLogs(u.id).length;
+  ['topAvatar', 'histAvatar', 'profAvatar', 'notifAvatar', 'askAvatar'].forEach(id => { document.getElementById(id).textContent = u.avatar; });
+  updateBellBadge();
+
+  const inside = isInsideGym(u.id);
+  const inCard = document.getElementById('checkinCard');
+  const outCard = document.getElementById('checkoutCard');
+  const inBtn = document.getElementById('checkinBtn');
+  const outBtn = document.getElementById('checkoutBtn');
+
+  if (inside) {
+    inCard.classList.add('hidden');
+    outCard.classList.remove('hidden');
+    outCard.className = 'session-card';
+    document.getElementById('checkoutIcon').textContent = '🚪';
+    document.getElementById('checkoutTitle').textContent = 'Salondan Çıkış';
+    document.getElementById('checkoutSub').textContent = 'Antrenmanınızı bitirdiyseniz çıkış yapın';
+    outBtn.disabled = false;
+    outBtn.textContent = 'SALONDAN ÇIKIŞ YAP';
+  } else {
+    outCard.classList.add('hidden');
+    inCard.classList.remove('hidden');
+    inCard.className = 'session-card';
+    document.getElementById('checkinIcon').textContent = '🏷';
+    document.getElementById('checkinTitle').textContent = 'Salona Giriş';
+    document.getElementById('checkinSub').textContent = 'Salona giriş yapmak için butona basın';
+    inBtn.disabled = false;
+    inBtn.textContent = 'SALONA GİRİŞ YAP';
+  }
+
+  const recent = getMemberLogs(u.id).slice(0, 3);
+  document.getElementById('homeHistoryList').innerHTML = recent.length
+    ? recent.map(c => memberHistoryRow(c)).join('')
+    : '<div style="color:var(--faint);font-size:13px;text-align:center;padding:20px 0;">Henüz kayıt yok</div>';
+}
+
+function fillMemberHistory() {
+  const list = getMemberLogs(currentUser.id);
+  document.getElementById('memHistorySub').textContent = list.length + ' kayıt';
+  document.getElementById('memHistoryList').innerHTML = list.length
+    ? list.map(c => memberHistoryRow(c)).join('')
+    : '<div style="color:var(--faint);font-size:13px;text-align:center;padding:40px 0;">Kayıt bulunamadı</div>';
+}
+
+function fillMemberProfile() {
+  const u = currentUser;
+  document.getElementById('profName').textContent = u.name;
+  document.getElementById('profUser').textContent = '@' + u.username;
+  document.getElementById('profPhone').textContent = formatPhoneDisplay(u.phone);
+  document.getElementById('profPlan').textContent = u.plan;
+  document.getElementById('profJoined').textContent = formatDateIso(u.joined);
+  document.getElementById('profSessions').textContent = (u.sessions || 0) + ' seans';
+}
+
+function formatDateIso(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso + 'T12:00:00');
+  return d.getDate() + ' ' + MONTHS_TR[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function doMemberCheckin() {
+  if (isInsideGym(currentUser.id)) return;
+  const entry = recordMovement(currentUser.id, 'giris');
+  refreshMember();
+  showToast('✅ Giriş: ' + entry.date + ' · ' + entry.time);
+}
+
+function doMemberCheckout() {
+  if (!isInsideGym(currentUser.id)) return;
+  const entry = recordMovement(currentUser.id, 'cikis');
+  refreshMember();
+  showToast('🚪 Çıkış: ' + entry.date + ' · ' + entry.time);
+}
+
+function showMemberTab(tab) {
+  const map = { home: 'screenHome', history: 'screenMemHistory', profile: 'screenProfile', notifications: 'screenNotifications', ask: 'screenAsk' };
+  Object.entries(map).forEach(([k, v]) => document.getElementById(v).classList.toggle('active', k === tab));
+  document.querySelectorAll('#memberNav .nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.id === 'mnav-' + tab);
+  });
+  if (tab === 'history') fillMemberHistory();
+  if (tab === 'home') fillMemberHome();
+  if (tab === 'profile') fillMemberProfile();
+  if (tab === 'notifications') fillNotifications();
+  if (tab === 'ask') fillMemberAsk();
+}
+
+loadStore();
+const savedRole = localStorage.getItem(PG.role);
+if (savedRole === 'admin') { currentRole = 'admin'; initAdminApp(); }
+else if (savedRole === 'member') {
+  const id = parseInt(localStorage.getItem(PG.memberId), 10);
+  currentUser = USERS.find(u => u.id === id);
+  if (currentUser) { currentRole = 'member'; initMemberApp(); }
+  else { localStorage.removeItem(PG.role); localStorage.removeItem(PG.memberId); }
+}
+</script>
+</body>
+</html>

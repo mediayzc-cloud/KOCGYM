@@ -1,0 +1,28 @@
+{
+  "name": "whatsapp-toplu-mesaj-gonderici",
+  "version": "1.0.0",
+  "description": "WhatsApp Toplu Mesaj Gönderici - Electron masaüstü uygulaması",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "web": "node web/server.js",
+    "web:dev": "node web/server.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "electron",
+    "bulk-messaging",
+    "excel"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.3.3"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "xlsx": "^0.18.5"
+  }
+}
